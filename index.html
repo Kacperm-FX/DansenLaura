@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Een cadeautje voor Laura</title>
+<meta name="claude:search" content="Een interactieve kerstcadeau-pagina voor op de telefoon. Je pakt een cadeau uit, opent drie kleine pakjes met persoonlijke berichten, speelt een meerkeuzequiz over een dansduo, vangt vallende kerstkoekjes en krast een gouden kraskaart open. Daaronder zit een voucher voor een etentje samen. Donkergroene winternacht met sneeuw, goud en een rood lint, zoals een digitale adventskalender of e-card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2a22;--bg2:#163a2f;--ink:#f6efe2;--soft:#c9d8cf;--gold:#e8b04a;--gold2:#f6d58b;--red:#c8283a;--red2:#e0485a;--card:#fbf6ec;--cardink:#22302a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,#1d4a3c 0%,var(--bg) 60%,#0a1f19 100%) fixed,var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,9vw,52px)}
+h2{font-size:clamp(28px,7vw,40px)}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overflow-y:auto}
+.scr.on{display:flex;animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sub{color:var(--soft);max-width:30ch}
+.btn{min-height:50px;padding:12px 26px;border:0;border-radius:999px;background:var(--gold);color:#2b1d05;font-weight:800;font-size:17px;box-shadow:0 6px 0 #a87618,0 10px 24px #0006;transition:transform .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a87618}
+.btn:focus-visible,.gift:focus-visible,.mini:focus-visible{outline:3px solid var(--gold2);outline-offset:4px}
+.hide{visibility:hidden}
+
+/* sneeuw */
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:fall var(--d) linear var(--w) infinite}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+
+/* stap 1: groot cadeau */
+.gift{background:none;border:0;padding:0;width:min(72vw,300px);touch-action:manipulation}
+.gift svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 18px #0007)}
+#lid{transform-origin:150px 120px;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.gift.wiggle{animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-4deg)}88%{transform:rotate(4deg)}92%{transform:rotate(-3deg)}96%{transform:rotate(2deg)}}
+.gift.open #lid{transform:translate(30px,-120px) rotate(24deg)}
+.tag{font-family:"Young Serif",serif}
+
+/* stap 2: drie pakjes */
+.row{display:flex;gap:clamp(10px,4vw,22px);justify-content:center;flex-wrap:wrap}
+.mini{width:clamp(88px,26vw,120px);aspect-ratio:1;border:0;padding:0;background:none;position:relative;touch-action:manipulation}
+.mini svg{width:100%;height:100%;filter:drop-shadow(0 8px 8px #0006)}
+.mini.done{opacity:.45}
+.mini.done::after{content:"✓";position:absolute;right:4px;top:0;background:var(--gold);color:#2b1d05;width:30px;height:30px;border-radius:50%;font-weight:800;line-height:30px}
+.mini:not(.done){animation:bob 2.6s ease-in-out infinite}
+.mini:nth-child(2){animation-delay:.4s}.mini:nth-child(3){animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.note{background:var(--card);color:var(--cardink);border-radius:18px;padding:22px 22px 20px;max-width:420px;width:100%;text-align:left;box-shadow:0 18px 40px #0008;position:relative}
+.note h3{font-family:"Young Serif",serif;font-weight:400;font-size:24px;margin:0 0 8px;color:#7a1a26}
+.note blockquote{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f1e6cf;font-style:italic}
+.note cite{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:4px;color:#6b5a35}
+#notebox{min-height:0;width:100%;display:flex;justify-content:center}
+
+/* quiz */
+#qwrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+.qn{color:var(--gold2);font-weight:800;font-size:15px}
+.note .qv{font-family:"Young Serif",serif;font-size:21px;line-height:1.2;margin:0 0 14px;color:#7a1a26}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid #e4d7bb;background:#fff;color:var(--cardink);font-weight:700;font-size:16px;line-height:1.3;display:flex;gap:10px;align-items:center}
+.opt i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:#f1e6cf;display:grid;place-items:center;font-size:14px}
+.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.ok{background:#2f6f57;border-color:#2f6f57;color:#fff}
+.opt.no{background:#c8283a;border-color:#c8283a;color:#fff}
+.opt.ok i,.opt.no i{background:#ffffff33}
+.react{margin-top:14px;font-weight:700;color:#2f6f57}
+.react.bad{color:#a01f2e}
+.big{font-family:"Young Serif",serif;font-size:clamp(56px,16vw,80px);line-height:1;color:var(--gold2)}
+
+/* stap 3: koekjes vangen */
+#field{position:relative;width:100%;max-width:440px;flex:1;min-height:300px;max-height:520px;border-radius:24px;background:linear-gradient(#12352b,#0b241d);box-shadow:inset 0 0 0 2px #ffffff14;overflow:hidden;touch-action:manipulation}
+.ck{position:absolute;top:0;left:0;width:64px;height:64px;border:0;padding:0;background:none;will-change:transform}
+.ck svg{width:100%;height:100%}
+.ck.pop{transition:transform .25s,opacity .25s;opacity:0}
+.meter{width:100%;max-width:440px;height:16px;border-radius:99px;background:#ffffff1c;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .3s}
+#score{font-weight:800;color:var(--gold2)}
+.plus{position:absolute;font-weight:800;color:var(--gold2);pointer-events:none;animation:up .7s ease-out forwards}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+
+/* stap 4: kraskaart + voucher */
+.vou{position:relative;width:min(100%,400px);aspect-ratio:1.6;border-radius:20px;overflow:hidden;box-shadow:0 20px 44px #0009;touch-action:none}
+.vin{position:absolute;inset:0;background:var(--card);color:var(--cardink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:18px;border:3px dashed #c8283a55;border-radius:20px}
+.vin small{font-weight:800;color:var(--red);font-size:14px}
+.vin strong{font-family:"Young Serif",serif;font-weight:400;font-size:clamp(28px,8vw,38px);line-height:1.05;color:#7a1a26}
+.vin span{font-size:15px}
+#scratch{position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s}
+.det{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;text-align:left;max-width:400px;width:100%;background:#ffffff10;border-radius:16px;padding:16px 18px}
+.det dt{color:var(--soft)}.det dd{margin:0;font-weight:700}
+.code{font-family:"Young Serif",serif;letter-spacing:.06em;color:var(--gold2)}
+#thanks{max-width:32ch}
+
+.dots{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;display:flex;gap:8px;justify-content:center;pointer-events:none;z-index:3}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff33;transition:background .3s,width .3s}
+.dots i.on{background:var(--gold);width:24px;border-radius:9px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<!-- 1. uitpakken -->
+<section class="scr on" id="s0">
+  <p class="tag" style="color:var(--gold2);font-size:20px">Voor Laura</p>
+  <button class="gift wiggle" id="bigGift" aria-label="Cadeau uitpakken">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <ellipse cx="150" cy="288" rx="120" ry="10" fill="#000" opacity=".35"/>
+      <rect x="40" y="130" width="220" height="155" rx="10" fill="#b5202f"/>
+      <rect x="40" y="130" width="70" height="155" rx="10" fill="#d23446"/>
+      <rect x="40" y="130" width="220" height="20" fill="#8f1724"/>
+      <rect x="132" y="130" width="36" height="155" fill="#e8b04a"/>
+      <rect x="132" y="130" width="12" height="155" fill="#f6d58b"/>
+      <g id="lid">
+        <rect x="28" y="96" width="244" height="40" rx="8" fill="#c8283a"/>
+        <rect x="28" y="96" width="80" height="40" rx="8" fill="#e0485a"/>
+        <rect x="128" y="96" width="44" height="40" fill="#e8b04a"/>
+        <rect x="128" y="96" width="14" height="40" fill="#f6d58b"/>
+        <path d="M150 98 C110 40 70 60 92 92 C100 104 130 100 150 98Z" fill="#e8b04a"/>
+        <path d="M150 98 C190 40 230 60 208 92 C200 104 170 100 150 98Z" fill="#d49a33"/>
+        <path d="M150 98 C120 62 98 70 104 86" fill="none" stroke="#f6d58b" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="150" cy="97" r="13" fill="#f6d58b"/>
+      </g>
+      <g transform="rotate(-8 230 200)">
+        <rect x="205" y="168" width="70" height="44" rx="6" fill="#fbf6ec"/>
+        <circle cx="214" cy="190" r="4" fill="#0e2a22"/>
+        <text x="245" y="196" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="17" fill="#7a1a26">Laura</text>
+      </g>
+    </svg>
+  </button>
+  <h1>Er is iets voor je</h1>
+  <p class="sub">Tik op het cadeau om het uit te pakken.</p>
+</section>
+
+<!-- 2. drie pakjes -->
+<section class="scr" id="s1">
+  <h2>Drie kleine pakjes</h2>
+  <p class="sub" id="s1sub">Open ze alle drie. Daarna wacht er nog iets.</p>
+  <div class="row" id="minis"></div>
+  <div id="notebox"></div>
+  <button class="btn hide" id="toGame">Er is nog één ding…</button>
+</section>
+
+<!-- quiz -->
+<section class="scr" id="sq">
+  <div id="qwrap">
+    <h2 id="qTitle">Hoe goed ken jij ons dansavontuur?</h2>
+    <p class="sub" id="qSub" style="margin-inline:auto">10 vragen, 3 antwoorden, 1 dansduo.</p>
+    <div id="qBody"></div>
+    <div><button class="btn" id="qBtn">Start de quiz</button></div>
+  </div>
+</section>
+
+<!-- 3. koekjes vangen -->
+<section class="scr" id="s2">
+  <h2>Eerst nog even verdienen</h2>
+  <p class="sub">Je gaf mij koekjes. Nu is het jouw beurt: vang er <b id="need"></b> door erop te tikken. Pas op: tik je op een ster, dan begin je weer bij 0.</p>
+  <div class="meter"><b id="bar"></b></div>
+  <p><span id="score">0</span> gevangen</p>
+  <div id="field" aria-label="Speelveld met vallende koekjes"></div>
+</section>
+
+<!-- 4. kraskaart -->
+<section class="scr" id="s3">
+  <h2>Kras maar open</h2>
+  <p class="sub" id="scrSub">Wrijf met je vinger over het goud.</p>
+  <div class="vou" id="vou">
+    <div class="vin">
+      <small>Voucher</small>
+      <strong id="vTitle"></strong>
+      <span id="vFrom"></span>
+    </div>
+    <canvas id="scratch" aria-label="Kraslaag"></canvas>
+  </div>
+  <button class="btn hide" id="toVoucher">Bekijk je voucher</button>
+</section>
+
+<!-- 5. voucher -->
+<section class="scr" id="s4">
+  <h2 id="finalTitle"></h2>
+  <div class="vou" style="touch-action:auto">
+    <div class="vin">
+      <small>Voucher</small>
+      <strong id="vTitle2"></strong>
+      <span id="vFrom2"></span>
+    </div>
+  </div>
+  <dl class="det" id="det"></dl>
+  <button class="btn" id="accept">Ik neem hem aan!</button>
+  <p id="thanks" class="sub hide"></p>
+</section>
+
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ====== Pas hier alles aan ====== */
+const CONFIG = {
+  naam: "Laura",
+  van: "Kacper",
+  pakjes: [
+    { kleur:"#c8283a", lint:"#e8b04a", titel:"Dankjewel",
+      tekst:"Wat een prachtig pakket, Laura. De koekjes, de teksten, alle moeite die je erin hebt gestoken: ik werd er echt blij van. Daarom wilde ik iets terugdoen." },
+    { kleur:"#e8b04a", lint:"#c8283a", titel:"Dankzij jou",
+      tekst:"Je hebt me zo goed geholpen met dansen. Je legt dingen uit, je oefent geduldig met me en je blijft me pushen. Ik merk echt dat ik steeds beter word, en dat komt voor een groot deel door jou.",
+      vers:"Zoals ijzer ijzer scherpt, zo scherpt de een de ander.", bron:"Spreuken 27:17" },
+    { kleur:"#2f6f57", lint:"#f6d58b", titel:"Samen beter",
+      tekst:"In me eentje zou ik dit nooit kunnen, dankje voor je geduld met mij 😛 Nu kunnen we samen ons voorbereiden voor de wedstrijden en elkaar helpen om beter te worden.",
+      vers:"Twee zijn beter dan één. Als de een valt, helpt de ander hem overeind.", bron:"Prediker 4:9-10" }
+  ],
+  quiz: [
+    { v:"Wie is hier de grootste laatkomer?",
+      a:["Laura, die altijd nog even rustig haar spullen pakt","Kacper, die blijkbaar een andere tijdzone hanteert","Ze zijn allebei altijd precies op tijd"], g:1,
+      ok:"Precies. Kacper Standard Time ⏰", nee:"Netjes geprobeerd, maar het is écht Kacper die later binnenkomt." },
+    { v:"Wie is klaar om te dansen zodra de les begint?",
+      a:["Laura, helemaal omgekleed en klaar voor actie","Kacper, die al helemaal aangekleed staat te wachten","Niemand, ze moeten allebei nog beginnen"], g:1,
+      ok:"Laat binnenkomen, maar dan wel meteen klaarstaan 😎", nee:"Nee hoor, Kacper staat al klaar. Laat, maar wel paraat." },
+    { v:"Wie hoort volgens de traditionele dansregels eigenlijk te leiden?",
+      a:["De man, natuurlijk!","De vrouw, want die weet toch beter wat er gebeurt","Degene die de pasjes nog weet"], g:0,
+      ok:"Klopt. Op papier dan… (zie de volgende vraag 😛)", nee:"Volgens de regels is het toch echt de man. Of het in de praktijk ook zo gaat…" },
+    { v:"Wat gebeurt er als Kacper een nieuw dansstuk nog niet helemaal beheerst?",
+      a:["Laura laat hem rustig zelf uitzoeken hoe het moet","Laura neemt stiekem de leiding over en plaagt hem dat híj hoort te leiden","Kacper stopt de muziek en vraagt om een pauze"], g:1,
+      ok:"Betrapt! Jij doet het werk en hij krijgt de eer 😂", nee:"Kom op, jij weet heus wel wie er dan stiekem leidt…" },
+    { v:"Wat gebeurt er helaas weleens tijdens het dansen?",
+      a:["Kacper staat op Laura's tenen","Laura laat Kacper struikelen","Ze dansen allebei de verkeerde kant op"], g:0,
+      ok:"Au. Daarom zit er een tenenverzekering bij je voucher 🦶", nee:"Was het maar zo. Het zijn toch echt jouw tenen die het moeten ontgelden." },
+    { v:"Wat is Kacpers favoriete dansstijl?",
+      a:["Cha-cha-cha","Engelse wals, gevolgd door tango en quickstep","Rumba, want lekker rustig op één plek blijven staan"], g:1,
+      ok:"Ja! Hoe meer door de zaal, hoe beter.", nee:"Nope. Het is de Engelse wals, en dan tango en quickstep." },
+    { v:"Waarom vindt Kacper de Engelse wals, tango en quickstep zo geweldig?",
+      a:["Omdat je daarbij lekker kunt uitrusten","Omdat je lekker door de zaal beweegt en niet bijna stil blijft staan","Omdat je daarbij niet hoeft te leiden"], g:1,
+      ok:"Precies. Stilstaan is niks aan.", nee:"Uitrusten? Niet leiden? Haha, nee: hij wil door de zaal bewegen." },
+    { v:"Wie is Tarzan in de danszaal?",
+      a:["Een dansleraar die altijd in een dierenprint loopt","Een man met lang haar die geweldig danst en grappige opmerkingen maakt","Een bijnaam voor Kacper wanneer hij zijn danspartner optilt"], g:1,
+      ok:"Dé Tarzan. Lang haar, goede moves, nog betere opmerkingen.", nee:"Haha nee, het is die man met lang haar en de grappige opmerkingen." },
+    { v:"Wat is er opvallend aan de gesprekken tijdens de pauzes?",
+      a:["Iedereen zit alleen maar op zijn telefoon","Zodra Kacper en Laura ergens over praten, praat binnen een paar minuten de hele zaal erover","Niemand praat ooit met elkaar"], g:1,
+      ok:"Trendsetters van de danszaal ✨", nee:"Juist niet! Waar wij over praten, praat de hele zaal even later over." },
+    { v:"Wat is misschien wel de volgende grote stap voor dit dansduo?",
+      a:["Stoppen met dansen voordat de benen pijn gaan doen","Alleen nog maar voor de gezelligheid dansen","Samen richting danswedstrijden gaan!"], g:2,
+      ok:"Op naar de wedstrijden! (En ja, dansen ís dus een sport, zeggen mijn benen.)", nee:"Kom op, we gaan samen richting de wedstrijden!" }
+  ],
+  koekjesNodig: 8,
+  voucher: {
+    titel: "Etentje samen",
+    regel: "Goed voor één avond uit eten met Kacper",
+    details: [
+      ["Waar", "Locatie is al bepaald door Kacper, verrassing voor jou"],
+      ["Wanneer", "Een avond die jou uitkomt"],
+      ["Rekening", "Is voor mij"],
+      ["Inbegrepen", "Tenenverzekering voor Laura"],
+      ["Geldig tot", "31 maart 2027"],
+      ["Code", "DANSEN"]
+    ]
+  },
+  eindtitel: "Fijne kerst, Laura!",
+  bedankt: "Super! Stuur me een screenshot van deze voucher, dan prikken we een datum."
+};
+/* ================================= */
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let step = 0;
+
+function go(n){
+  document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on', i===n));
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on', i===n));
+  step = n;
+  if(n===3) startGame();
+  if(n===4) requestAnimationFrame(initScratch);
+}
+
+/* sneeuw */
+$('snow').innerHTML = Array.from({length:40},()=>{
+  const s=(Math.random()*4+2).toFixed(1);
+  return `<i style="left:${Math.random()*100}%;--s:${s}px;--o:${(Math.random()*.5+.3).toFixed(2)};--d:${(Math.random()*8+8).toFixed(1)}s;--w:-${(Math.random()*16).toFixed(1)}s;--x:${(Math.random()*60-30).toFixed(0)}px"></i>`;
+}).join('');
+
+/* confetti */
+const fx=$('fx'), fc=fx.getContext('2d'); let parts=[], fxOn=false;
+function sizeFx(){ fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; }
+sizeFx(); addEventListener('resize', sizeFx);
+function confetti(n=120, y=.45){
+  if(reduce) return;
+  const cols=['#e8b04a','#f6d58b','#c8283a','#e0485a','#fbf6ec','#4f9c7f'];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2,y:innerHeight*y,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[i%cols.length],l:1});
+  if(!fxOn){ fxOn=true; requestAnimationFrame(tick); }
+}
+function tick(){
+  const d=devicePixelRatio; fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l>0 && p.y<innerHeight+40);
+  for(const p of parts){
+    p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; p.l-=.006;
+    fc.save(); fc.translate(p.x*d,p.y*d); fc.rotate(p.a); fc.globalAlpha=Math.max(p.l,0);
+    fc.fillStyle=p.c; fc.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2); fc.restore();
+  }
+  if(parts.length) requestAnimationFrame(tick); else { fxOn=false; fc.clearRect(0,0,fx.width,fx.height); }
+}
+
+/* 1. groot cadeau */
+$('bigGift').addEventListener('click', e=>{
+  const g=e.currentTarget; if(g.classList.contains('open')) return;
+  g.classList.remove('wiggle'); g.classList.add('open'); confetti(160,.4);
+  setTimeout(()=>go(1), reduce?200:1300);
+});
+
+/* 2. drie pakjes */
+const box = (k,l)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="40" width="76" height="54" rx="6" fill="${k}"/><rect x="12" y="40" width="76" height="54" rx="6" fill="#000" opacity=".12"/><rect x="12" y="40" width="26" height="54" rx="6" fill="#fff" opacity=".12"/><rect x="6" y="28" width="88" height="16" rx="4" fill="${k}"/><rect x="44" y="28" width="12" height="66" fill="${l}"/><path d="M50 29C36 6 20 14 30 26 34 31 44 30 50 29ZM50 29C64 6 80 14 70 26 66 31 56 30 50 29Z" fill="${l}"/><circle cx="50" cy="28" r="5" fill="${l}"/></svg>`;
+const opened = new Set();
+$('minis').innerHTML = CONFIG.pakjes.map((p,i)=>`<button class="mini" data-i="${i}" aria-label="Pakje ${i+1} openen">${box(p.kleur,p.lint)}</button>`).join('');
+$('minis').addEventListener('click', e=>{
+  const b=e.target.closest('.mini'); if(!b) return;
+  const p=CONFIG.pakjes[b.dataset.i];
+  b.classList.add('done'); opened.add(b.dataset.i);
+  const n=document.createElement('div'); n.className='note';
+  const h=document.createElement('h3'); h.textContent=p.titel; n.append(h);
+  const t=document.createElement('p'); t.textContent=p.tekst; n.append(t);
+  if(p.vers){ const q=document.createElement('blockquote'); q.textContent='“'+p.vers+'”'; const c=document.createElement('cite'); c.textContent=p.bron; q.append(c); n.append(q); }
+  $('notebox').replaceChildren(n); n.style.animation='in .5s ease both';
+  confetti(40,.35);
+  if(opened.size===CONFIG.pakjes.length){ $('toGame').classList.remove('hide'); $('s1sub').textContent='Alle drie open. Maar dit was nog niet alles…'; }
+});
+$('toGame').addEventListener('click', ()=>go(2));
+
+/* quiz */
+const Q=CONFIG.quiz; let qi=-1, qScore=0, answered=false;
+function showQ(){
+  const q=Q[qi]; answered=false;
+  $('qTitle').textContent='Vraag '+(qi+1)+' van '+Q.length;
+  $('qSub').textContent=qScore+' goed tot nu toe';
+  const n=document.createElement('div'); n.className='note';
+  const v=document.createElement('p'); v.className='qv'; v.textContent=q.v; n.append(v);
+  const o=document.createElement('div'); o.className='opts';
+  q.a.forEach((t,i)=>{
+    const b=document.createElement('button'); b.className='opt'; b.id='opt'+i;
+    const l=document.createElement('i'); l.textContent='ABC'[i]; const s=document.createElement('span'); s.textContent=t;
+    b.append(l,s); b.addEventListener('click',()=>answer(i)); o.append(b);
+  });
+  n.append(o);
+  const r=document.createElement('p'); r.className='react'; r.id='react'; n.append(r);
+  $('qBody').replaceChildren(n); n.style.animation='in .4s ease both';
+  $('qBtn').classList.add('hide');
+}
+function answer(i){
+  if(answered) return; answered=true;
+  const q=Q[qi], good=i===q.g;
+  document.querySelectorAll('.opt').forEach((b,k)=>{ b.disabled=true; if(k===q.g) b.classList.add('ok'); else if(k===i) b.classList.add('no'); });
+  const r=$('react'); r.textContent=good?q.ok:q.nee; r.classList.toggle('bad',!good);
+  if(good){ qScore++; confetti(50,.5); }
+  $('qSub').textContent=qScore+' goed tot nu toe';
+  $('qBtn').textContent= qi<Q.length-1 ? 'Volgende vraag' : 'Bekijk je score';
+  $('qBtn').classList.remove('hide');
+}
+function endQ(){
+  $('qTitle').textContent='Jouw score';
+  const m = qScore===Q.length ? 'Perfect! Jij kent ons dansavontuur beter dan wie dan ook.'
+    : qScore>=7 ? 'Heel goed! Echte danspartner-kennis.'
+    : qScore>=4 ? 'Niet slecht! Nog een paar lessen samen en je weet alles.'
+    : 'Oei… gelukkig hebben we nog genoeg lessen te gaan 😛';
+  $('qSub').textContent=m;
+  const b=document.createElement('p'); b.className='big'; b.textContent=qScore+'/'+Q.length;
+  $('qBody').replaceChildren(b);
+  $('qBtn').textContent='Door naar het volgende'; $('qBtn').classList.remove('hide');
+  confetti(qScore>=7?200:80,.4);
+}
+$('qBtn').addEventListener('click',()=>{
+  if(qi>=Q.length){ go(3); return; }
+  qi++;
+  if(qi<Q.length) showQ(); else endQ();
+  $('sq').scrollTop=0;
+});
+
+/* 3. koekjes vangen */
+$('need').textContent = CONFIG.koekjesNodig;
+const cookie = star => star
+ ? `<svg viewBox="0 0 64 64"><circle cx="32" cy="33" r="24" fill="#f6d58b" opacity=".18"/><path d="M32 4l7.6 17.8L58 24l-14 12.6L48 56 32 46 16 56l4-19.4L6 24l18.4-2.2z" fill="#f6d58b"/><path d="M32 4l7.6 17.8L58 24l-14 12.6L48 56 32 46z" fill="#e8b04a"/></svg>`
+ : `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#b97a3a"/><circle cx="32" cy="32" r="22" fill="#d9a05a"/><circle cx="24" cy="24" r="3.5" fill="#5a3517"/><circle cx="40" cy="28" r="3" fill="#5a3517"/><circle cx="30" cy="40" r="3.5" fill="#5a3517"/><circle cx="42" cy="42" r="2.5" fill="#5a3517"/><path d="M14 30a18 18 0 0 1 14-14" stroke="#f3cf93" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+let caught=0, falling=[], spawnT=null, raf=null, last=0, made=0;
+function startGame(){
+  caught=0; falling.forEach(f=>f.el.remove()); falling=[]; updScore();
+  clearInterval(spawnT); spawnT=setInterval(spawn, 650); spawn();
+  last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+}
+function spawn(){
+  const F=$('field'), w=F.clientWidth;
+  const star = made++>1 && Math.random()<.35;
+  const el=document.createElement('button'); el.className='ck'; el.setAttribute('aria-label', star?'Ster (niet aantikken)':'Koekje vangen');
+  el.innerHTML=cookie(star);
+  const f={el,star,x:Math.random()*(w-64),y:-70,v:(reduce?.6:1)*(90+Math.random()*70+caught*8),r:Math.random()*360,vr:(Math.random()-.5)*120};
+  el.addEventListener('pointerdown', ev=>{ ev.preventDefault(); hit(f); });
+  el.addEventListener('keydown', ev=>{ if(ev.key==='Enter'||ev.key===' ') hit(f); });
+  F.append(el); falling.push(f);
+}
+function hit(f){
+  if(f.hit) return; f.hit=true;
+  if(f.star){ caught=0; } else caught++;
+  updScore();
+  if(f.star && !reduce){ const F=$('field'); F.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300}); }
+  const p=document.createElement('span'); p.className='plus'; p.textContent=f.star?'Oeps, ster! Terug naar 0':'+1'; if(f.star) p.style.color='#ff8a96'; p.style.left=(f.star?Math.max(8,Math.min(f.x,$('field').clientWidth-210)):f.x+20)+'px'; p.style.whiteSpace='nowrap'; p.style.top=f.y+'px'; $('field').append(p); setTimeout(()=>p.remove(),700);
+  f.el.classList.add('pop'); f.el.style.transform+=' scale(1.6)'; setTimeout(()=>f.el.remove(),250);
+  falling=falling.filter(x=>x!==f);
+  if(caught>=CONFIG.koekjesNodig){ clearInterval(spawnT); cancelAnimationFrame(raf); confetti(140,.5); setTimeout(()=>{ falling.forEach(f=>f.el.remove()); falling=[]; go(4); }, 900); }
+}
+function updScore(){ $('score').textContent=caught; $('bar').style.width=Math.min(100,caught/CONFIG.koekjesNodig*100)+'%'; }
+function loop(t){
+  const dt=Math.min((t-last)/1000,.05); last=t; const h=$('field').clientHeight;
+  for(const f of falling){ f.y+=f.v*dt; f.r+=f.vr*dt; f.el.style.transform=`translate(${f.x}px,${f.y}px) rotate(${f.r}deg)`; }
+  falling=falling.filter(f=>{ if(f.y>h+10){ f.el.remove(); return false; } return true; });
+  raf=requestAnimationFrame(loop);
+}
+
+/* 4. kraskaart */
+for(const id of ['vTitle','vTitle2']) $(id).textContent=CONFIG.voucher.titel;
+for(const id of ['vFrom','vFrom2']) $(id).textContent=CONFIG.voucher.regel;
+let scratchDone=false, scratchReady=false;
+function initScratch(){
+  if(scratchReady) return; scratchReady=true;
+  const c=$('scratch'), d=devicePixelRatio, w=c.clientWidth, h=c.clientHeight;
+  c.width=w*d; c.height=h*d; const x=c.getContext('2d'); x.scale(d,d);
+  const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,'#c98f2c'); g.addColorStop(.5,'#f6d58b'); g.addColorStop(1,'#c98f2c');
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.globalAlpha=.18; x.fillStyle='#fff';
+  for(let i=0;i<60;i++){ x.beginPath(); x.arc(Math.random()*w,Math.random()*h,Math.random()*2+1,0,7); x.fill(); }
+  x.globalAlpha=1; x.fillStyle='#6b4a10'; x.textAlign='center';
+  x.font='28px "Young Serif", Georgia, serif'; x.fillText('Kras hier', w/2, h/2+4);
+  x.font='700 14px Nunito, sans-serif'; x.fillText('★  ★  ★', w/2, h/2+30);
+  x.globalCompositeOperation='destination-out';
+  let down=false, moves=0, lx=0, ly=0;
+  const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const draw=(a,b)=>{ x.lineWidth=38; x.lineCap='round'; x.beginPath(); x.moveTo(lx,ly); x.lineTo(a,b); x.stroke(); lx=a; ly=b; };
+  c.addEventListener('pointerdown', e=>{ down=true; c.setPointerCapture(e.pointerId); [lx,ly]=pos(e); draw(lx+.1,ly+.1); });
+  c.addEventListener('pointermove', e=>{ if(!down||scratchDone) return; draw(...pos(e)); if(++moves%12===0) check(); });
+  c.addEventListener('pointerup', ()=>{ down=false; check(); });
+  function check(){
+    const data=x.getImageData(0,0,c.width,c.height).data; let clear=0, n=0;
+    for(let i=3;i<data.length;i+=4*40){ n++; if(data[i]===0) clear++; }
+    if(clear/n>.5) reveal();
+  }
+}
+function reveal(){
+  if(scratchDone) return; scratchDone=true;
+  $('scratch').style.opacity=0; $('scratch').style.pointerEvents='none';
+  $('scrSub').textContent='Ja, echt waar!'; $('toVoucher').classList.remove('hide');
+  confetti(200,.4);
+}
+$('scratch').addEventListener('keydown', e=>{ if(e.key==='Enter') reveal(); });
+$('scratch').tabIndex=0;
+$('toVoucher').addEventListener('click', ()=>go(5));
+
+/* 5. voucher */
+$('finalTitle').textContent=CONFIG.eindtitel;
+$('det').replaceChildren(...CONFIG.voucher.details.flatMap(([k,v])=>{
+  const dt=document.createElement('dt'); dt.textContent=k;
+  const dd=document.createElement('dd'); dd.textContent=v; if(k==='Code') dd.className='code';
+  return [dt,dd];
+}));
+$('accept').addEventListener('click', e=>{
+  e.currentTarget.textContent='Aangenomen ♥'; $('thanks').textContent=CONFIG.bedankt; $('thanks').classList.remove('hide');
+  confetti(220,.6);
+});
+}
+</script>
+</body>
+</html>
